@@ -60,6 +60,15 @@ ensure_prerequisites() {
     return
   fi
 
+  # sudo nur anfassen, wenn wirklich etwas fehlt
+  local missing="" c
+  for c in gcc make curl git unzip zsh file ps; do have "$c" || missing="$missing $c"; done
+  if [ -z "$missing" ]; then
+    info "alle Voraussetzungen vorhanden"
+    return
+  fi
+  info "fehlt:$missing"
+
   if have apt-get; then
     $SUDO apt-get update -y
     $SUDO apt-get install -y build-essential procps curl file git unzip ca-certificates zsh
