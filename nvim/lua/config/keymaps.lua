@@ -1,13 +1,14 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+-- Keymaps werden beim VeryLazy-Event geladen.
+-- Defaults: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 --
--- Debugging Keymaps
-vim.keymap.set("n", "<F5>", ":lua require'dap'.continue()<CR>")
-vim.keymap.set("n", "<F10>", ":lua require'dap'.step_over()<CR>")
-vim.keymap.set("n", "<F11>", ":lua require'dap'.step_into()<CR>")
-vim.keymap.set("n", "<F12>", ":lua require'dap'.step_out()<CR>")
-vim.keymap.set("n", "<leader>b", ":lua require'dap'.toggle_breakpoint()<CR>")
-vim.keymap.set("n", "<leader>B", ":lua require'dap'.set_breakpoint(vim.fn.input('Breakpoint condition: '))<CR>")
-vim.keymap.set("n", "<leader>lp", ":lua require'dap'.set_breakpoint(nil, nil, vim.fn.input('Log point message: '))<CR>")
-vim.keymap.set("n", "<leader>dr", ":lua require'dap'.repl.open()<CR>")
+-- Debugger: LazyVim (extra dap.core) bringt <leader>d* mit (:LazyExtras). Hier nur die
+-- klassischen F-Tasten dazu, damit Stepping mit einem Tastendruck geht.
+local map = vim.keymap.set
+map("n", "<F5>", function() require("dap").continue() end, { desc = "Debug: Run/Continue" })
+map("n", "<F9>", function() require("dap").toggle_breakpoint() end, { desc = "Debug: Toggle Breakpoint" })
+map("n", "<F10>", function() require("dap").step_over() end, { desc = "Debug: Step Over" })
+map("n", "<F11>", function() require("dap").step_into() end, { desc = "Debug: Step Into" })
+map("n", "<F12>", function() require("dap").step_out() end, { desc = "Debug: Step Out" })
+map("n", "<leader>dL", function()
+  require("dap").set_breakpoint(nil, nil, vim.fn.input("Log point message: "))
+end, { desc = "Logpoint" })

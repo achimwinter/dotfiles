@@ -1,0 +1,2 @@
+# Wird von jeder zsh gelesen (auch nicht-interaktiv).
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"

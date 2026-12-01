@@ -1,0 +1,18 @@
+# Optional: ./install --extras
+# Dev-/Ops-Tools aus deiner bisherigen `brew leaves`-Liste.
+
+brew "maven"
+brew "google-java-format"
+brew "uv"
+brew "argocd"
+brew "helm"
+brew "k9s"
+brew "kind"
+brew "kubernetes-cli"
+brew "opentofu"
+brew "terraform"
+brew "terraformer"
+brew "oci-cli"
+brew "renovate"
+brew "yt-dlp"
+brew "tesseract"

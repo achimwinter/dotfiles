@@ -1,58 +1,71 @@
-Dotfiles Template
-=================
+# dotfiles
 
-This is a template repository for bootstrapping your dotfiles with [Dotbot][dotbot].
+Persönliche Konfiguration für macOS, Linux und WSL. Ein Befehl richtet einen neuen Rechner ein:
 
-To get started, you can [create a new repository from this template][template]
-(or you can [fork][fork] this repository, if you prefer). You can probably
-delete this README and rename your version to something like just `dotfiles`.
+```sh
+git clone https://github.com/achimwinter/dotfiles ~/dotfiles
+cd ~/dotfiles
+./install
+```
 
-In general, you should be using symbolic links for everything, and using git
-submodules whenever possible.
+Das Skript ist idempotent (beliebig oft wiederholbar) und sichert vorhandene Dateien nach
+`~/.dotfiles-backup/<zeitstempel>/`, statt sie zu überschreiben.
 
-To keep submodules at their proper versions, you could include something like
-`git submodule update --init --recursive` in your `install.conf.yaml`.
+| Option | Wirkung |
+| --- | --- |
+| `./install` | alles: Pakete, Shell, Symlinks, Runtimes, Neovim |
+| `./install --extras` | zusätzlich `Brewfile.extras` (k8s, terraform, ...) |
+| `./install --no-packages` | ohne Homebrew/mise/Neovim-Plugins, nur Shell-Extras + Symlinks |
+| `./install --links-only` | nur Symlinks |
 
-To upgrade your submodules to their latest versions, you could periodically run
-`git submodule update --init --remote`.
+Name/E-Mail für git werden beim ersten Lauf abgefragt (oder `GIT_NAME=... GIT_EMAIL=... ./install`)
+und in `~/.gitconfig.local` gespeichert, nicht im Repo.
 
-Inspiration
------------
+## Was installiert wird
 
-If you're looking for inspiration for how to structure your dotfiles or what
-kinds of things you can include, you could take a look at some repos using
-Dotbot.
+| Schritt | Womit | Datei |
+| --- | --- | --- |
+| Pakete (macOS + Linux/WSL) | Homebrew | `Brewfile`, `Brewfile.extras` |
+| node, java, go, bun | [mise](https://mise.jdx.dev) (ersetzt asdf, nvm, Volta) | `mise/config.toml` |
+| Shell | zsh + oh-my-zsh + autosuggestions + syntax-highlighting | `zsh/` |
+| Terminal-Multiplexer | tmux + [tpm](https://github.com/tmux-plugins/tpm) | `tmux/tmux.conf` |
+| Editor | Neovim + [LazyVim](https://www.lazyvim.org) | `nvim/` |
+| Symlinks | [Dotbot](https://github.com/anishathalye/dotbot) (Submodul) | `install.conf.yaml` |
 
-* [anishathalye's dotfiles][anishathalye_dotfiles]
-* [csivanich's dotfiles][csivanich_dotfiles]
-* [m45t3r's dotfiles][m45t3r_dotfiles]
-* [alexwh's dotfiles][alexwh_dotfiles]
-* [azd325's dotfiles][azd325_dotfiles]
-* [wazery's dotfiles][wazery_dotfiles]
-* [thirtythreeforty's dotfiles][thirtythreeforty_dotfiles]
+Maschinenspezifisches (Tokens, `KUBECONFIG`, ...) gehört in `~/.zshrc.local` und ist nicht im Repo.
 
-And there are about [700 more here][dotbot-users].
+## Neovim
 
-If you're using Dotbot and you'd like to include a link to your dotfiles here
-as an inspiration to others, please submit a pull request.
+LazyVim mit den Extras TypeScript, JSON, Java, Go, DAP. Alle Extras stehen in `nvim/lua/config/lazy.lua`.
+Eigene Anpassungen: `nvim/lua/plugins/` (Java, Debug-Konfigurationen, Explorer).
 
-License
--------
+Mason-Pakete (jdtls, java-debug-adapter, java-test, js-debug-adapter, delve, google-java-format)
+und Treesitter-Parser installiert `./install` headless über `nvim/bootstrap.lua`.
 
-This software is hereby released into the public domain. That means you can do
-whatever you want with it without restriction. See `LICENSE.md` for details.
+### Debugger
 
-That being said, I would appreciate it if you could maintain a link back to
-Dotbot (or this repository) to help other people discover Dotbot.
+| Taste | Aktion |
+| --- | --- |
+| `F5` / `<leader>dc` | Starten / Fortsetzen |
+| `F9` / `<leader>db` | Breakpoint setzen |
+| `F10` / `F11` / `F12` | Step over / into / out |
+| `<leader>d` | alle weiteren Debug-Kürzel (which-key zeigt die Übersicht) |
 
-[dotbot]: https://github.com/anishathalye/dotbot
-[fork]: https://github.com/anishathalye/dotfiles_template/fork
-[template]: https://github.com/anishathalye/dotfiles_template/generate
-[anishathalye_dotfiles]: https://github.com/anishathalye/dotfiles
-[csivanich_dotfiles]: https://github.com/csivanich/dotfiles
-[m45t3r_dotfiles]: https://github.com/m45t3r/dotfiles
-[alexwh_dotfiles]: https://github.com/alexwh/dotfiles
-[azd325_dotfiles]: https://github.com/Azd325/dotfiles
-[wazery_dotfiles]: https://github.com/wazery/dotfiles
-[thirtythreeforty_dotfiles]: https://github.com/thirtythreeforty/dotfiles
-[dotbot-users]: https://github.com/anishathalye/dotbot/wiki/Users
+* **Java:** Der Debugger startet über jdtls. Tests: `<leader>tt` (Klasse), `<leader>tr` (nächste Methode).
+  Zusätzlich ist ein Remote-Attach auf `127.0.0.1:5005` vorkonfiguriert.
+* **JS/TS:** js-debug-adapter, Konfigurationen in `nvim/lua/plugins/dap.lua` (Node, Jest, Chrome).
+* **Go:** delve. **Lua:** `one-small-step-for-vimkind` (Extra `dap.nlua`).
+
+## Voraussetzungen
+
+* Linux: `sudo` (für Build-Tools via apt/dnf/pacman), macOS: Xcode Command Line Tools (das Skript stößt die Installation an).
+* Eine [Nerd Font](https://www.nerdfonts.com/) im Terminal (macOS wird per Brewfile versorgt).
+
+## Aktualisieren
+
+```sh
+git submodule update --init --remote dotbot   # Dotbot
+brew update && brew bundle --file=Brewfile    # Pakete
+mise upgrade                                  # Runtimes
+```
+In Neovim: `:Lazy update` (danach `nvim/lazy-lock.json` committen).

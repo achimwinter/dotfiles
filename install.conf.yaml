@@ -1,12 +1,21 @@
-- clean: ['~']
+# Dotbot-Konfiguration: legt nur Symlinks an.
+# Pakete, oh-my-zsh, tpm, Neovim-Plugins usw. erledigt das Skript ./install.
+# Achtung: ./install liest die Link-Ziele (Zeilen mit "~/...:") aus dieser Datei,
+# um vorhandene Dateien vorher zu sichern. Ziele also immer in der Form "~/pfad:" schreiben.
+
+- defaults:
+    link:
+      create: true
+      relink: true
+
+- clean: ['~', '~/.config']
 
 - link:
-    ~/.dotfiles: ''
-    ~/.tmux.conf: tmux.conf
-    ~/.zsh: zsh
+    ~/.dotfiles: .
+    ~/.zshrc: zsh/zshrc
+    ~/.zshenv: zsh/zshenv
+    ~/.tmux.conf: tmux/tmux.conf
+    ~/.gitconfig: git/gitconfig
+    ~/.config/git/ignore: git/ignore
     ~/.config/nvim: nvim
-    ~/.oh-my-zsh: .oh-my-zsh/
-    ~/.gitignore: gitignore  
-
-- shell:
-  - [git submodule update --init --recursive, Installing submodules]
+    ~/.config/mise/config.toml: mise/config.toml

@@ -1,0 +1,6 @@
+# Globale gitignore (wird von git automatisch aus ~/.config/git/ignore gelesen)
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/

@@ -1,0 +1,12 @@
+# ~/.gitconfig  (Symlink auf <dotfiles>/git/gitconfig)
+# Name/E-Mail stehen NICHT hier, sondern in ~/.gitconfig.local (legt ./install an).
+[include]
+	path = ~/.gitconfig.local
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[core]
+	editor = nvim

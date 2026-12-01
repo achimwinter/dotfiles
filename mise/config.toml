@@ -1,0 +1,11 @@
+# Globale Tool-Versionen (ersetzt asdf / nvm / Volta).
+# Projekte können mit einer eigenen mise.toml oder .tool-versions überschreiben.
+[tools]
+node = "lts"
+java = "temurin-25"   # jdtls (Neovim) braucht aktuell Java 25 (LTS); Projekte können per mise.toml eine andere JDK wählen
+go = "latest"
+bun = "latest"
+
+[settings]
+# .nvmrc / .node-version / .java-version in Projekten weiter respektieren
+idiomatic_version_file_enable_tools = ["node", "java"]
