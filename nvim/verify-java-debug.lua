@@ -50,31 +50,25 @@ local function main()
   local dap = require("dap")
   local cfg
   out("3/5 warte auf Main-Class-Konfiguration ...")
-  vim.wait(240000, function()
+  -- LazyVim registriert die Konfigurationen selbst (LspAttach). NICHT zusätzlich in einer Schleife
+  -- setup_dap_main_class_configs() aufrufen: die gestapelten Anfragen überlasten jdtls.
+  vim.wait(300000, function()
     for _, c in ipairs(dap.configurations.java or {}) do
       if c.mainClass == "Hello" then cfg = c; return true end
     end
-    -- jdtls braucht evtl. einen Anstoß, bis das Projekt fertig geladen ist
-    pcall(function() require("jdtls.dap").setup_dap_main_class_configs() end)
     return false
-  end, 3000)
+  end, 1000)
   if not cfg then return fail("keine Debug-Konfiguration für die Klasse Hello gefunden") end
 
-  -- Beim Kaltstart indiziert/baut jdtls erst (1-3 Minuten) und beantwortet Debug-Anfragen erst danach.
-  -- Deshalb abwarten, bis die JVM-Auflösung antwortet; sonst bricht dap.run() mit
-  -- "Could not resolve java executable" ab.
-  out("    warte, bis jdtls das Projekt gebaut hat ...")
-  local ready = false
-  for _ = 1, 30 do
-    local res
-    client:request("workspace/executeCommand", {
-      command = "vscode.java.resolveJavaExecutable",
-      arguments = { cfg.mainClass, cfg.projectName },
-    }, function(err, r) res = { err, r } end, 0)
-    vim.wait(20000, function() return res ~= nil end, 200)
-    if res and res[2] then ready = true; break end
-  end
-  if not ready then return fail("jdtls hat das Projekt nicht rechtzeitig gebaut (resolveJavaExecutable)") end
+  -- Eine einzelne Anfrage: beantwortet jdtls erst, wenn das Projekt gebaut ist.
+  out("    prüfe, ob jdtls die JVM des Projekts auflösen kann ...")
+  local res
+  client:request("workspace/executeCommand", {
+    command = "vscode.java.resolveJavaExecutable",
+    arguments = { cfg.mainClass, cfg.projectName },
+  }, function(err, r) res = { err, r } end, 0)
+  vim.wait(300000, function() return res ~= nil end, 500)
+  if not (res and res[2]) then return fail("jdtls konnte die Java-Executable nicht auflösen: " .. vim.inspect(res)) end
 
   out("4/5 setze Breakpoint (Zeile 4) und starte Debug-Session ...")
   vim.api.nvim_win_set_cursor(0, { 4, 0 })
@@ -87,7 +81,13 @@ local function main()
   end, 500)
   if not stopped then return fail("Debug-Session hat den Breakpoint nicht erreicht") end
 
-  local line = dap.session().current_frame and dap.session().current_frame.line
+  -- Der Stack-Frame wird erst kurz nach dem "stopped"-Event geladen.
+  vim.wait(30000, function()
+    local s = dap.session()
+    return s ~= nil and s.current_frame ~= nil
+  end, 200)
+  local frame = dap.session() and dap.session().current_frame
+  local line = frame and frame.line
   out("5/5 Breakpoint erreicht in Zeile " .. tostring(line))
   dap.terminate()
   vim.wait(3000)

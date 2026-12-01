@@ -51,8 +51,11 @@ und Treesitter-Parser installiert `./install` headless über `nvim/bootstrap.lua
 | `F10` / `F11` / `F12` | Step over / into / out |
 | `<leader>d` | alle weiteren Debug-Kürzel (which-key zeigt die Übersicht) |
 
-* **Java:** Der Debugger startet über jdtls. Tests: `<leader>tt` (Klasse), `<leader>tr` (nächste Methode).
-  Zusätzlich ist ein Remote-Attach auf `127.0.0.1:5005` vorkonfiguriert.
+* **Java:** Der Debugger startet über jdtls (braucht aktuell **Java 25**, kommt via mise).
+  Tests: `<leader>tt` (Klasse), `<leader>tr` (nächste Methode). Zusätzlich ist ein Remote-Attach auf
+  `127.0.0.1:5005` vorkonfiguriert. Beim ersten Öffnen eines Projekts braucht jdtls etwas, bis es bereit ist.
+  Funktionstest (setzt einen Breakpoint und prüft, dass die Session dort anhält):
+  `nvim --headless -c "luafile nvim/verify-java-debug.lua" -c qa` (Exit-Code 0 = OK).
 * **JS/TS:** js-debug-adapter, Konfigurationen in `nvim/lua/plugins/dap.lua` (Node, Jest, Chrome).
 * **Go:** delve. **Lua:** `one-small-step-for-vimkind` (Extra `dap.nlua`).
 
